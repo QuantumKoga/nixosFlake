@@ -92,6 +92,8 @@ in
       enable = true;
 
       settings = {
+        core.editor = "nvim";
+
         user = {
           name = "Norbert Janik";
           email = "norbert.janik@protonmail.com";
@@ -266,6 +268,13 @@ in
         # ========== STATUS LINE ==========
         eval "$(starship init zsh)"
       '';
+    };
+
+    programs.neovim = {
+      enable = true;
+      defaultEditor = true;
+      viAlias = true;
+      vimAlias = true;
     };
 
   };
