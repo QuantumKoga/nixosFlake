@@ -37,13 +37,21 @@ in
       pdftk
       yt-dlp
       ranger
-      neovim
+      vim
       fzf
       starship
       zsh-autosuggestions
       zsh-syntax-highlighting
       unzip
       # coding
+      gcc
+      gnumake
+      cmake
+      ninja
+      pkg-config
+      cargo
+      rustc
+      nixfmt
       vscode
       # browsers
       brave
@@ -235,6 +243,7 @@ in
       shellAliases = {
         ll = "ls -lah";
         la = "ls -A";
+        vim = "nvim";
 
         gs = "git status";
         ga = "git add";

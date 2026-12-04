@@ -19,82 +19,91 @@
 
   };
 
-  outputs = { self, nixpkgs-stable, nixpkgs-unstable, home-manager, qylock, ... }:
-  let
-    system = "x86_64-linux";
+  outputs =
+    {
+      self,
+      nixpkgs-stable,
+      nixpkgs-unstable,
+      home-manager,
+      qylock,
+      ...
+    }:
+    let
+      system = "x86_64-linux";
 
-    pkgs = import nixpkgs-stable {
-      inherit system;
-      config.allowUnfree = true;
-    };
-
-    pkgs-unstable = import nixpkgs-unstable {
-      inherit system;
-      config.allowUnfree = true;
-    };
-  in {
-    nixosConfigurations.thinkpad = nixpkgs-stable.lib.nixosSystem {
-      inherit system;
-
-      specialArgs = {
-        inherit pkgs-unstable;
-        inherit qylock;
+      pkgs = import nixpkgs-stable {
+        inherit system;
+        config.allowUnfree = true;
       };
 
-      modules = [
-        ./nixos/configuration.nix
-        ./nixos/hardware-thinkpad.nix
-
-        home-manager.nixosModules.home-manager
-
-        {
-          home-manager.useGlobalPkgs = true;
-          home-manager.useUserPackages = true;
-
-          home-manager.extraSpecialArgs = {
-            inherit pkgs-unstable;
-          };
-        }
-      ];
-    };
-    nixosConfigurations.PC = nixpkgs-stable.lib.nixosSystem {
-      inherit system;
-
-      specialArgs = {
-        inherit pkgs-unstable;
-        inherit qylock;
+      pkgs-unstable = import nixpkgs-unstable {
+        inherit system;
+        config.allowUnfree = true;
       };
+    in
+    {
+      nixosConfigurations.thinkpad = nixpkgs-stable.lib.nixosSystem {
+        inherit system;
 
-      modules = [
-        ./nixos/configuration.nix
-        ./nixos/hardware-PC.nix
+        specialArgs = {
+          inherit pkgs-unstable;
+          inherit qylock;
+        };
 
-        home-manager.nixosModules.home-manager
+        modules = [
+          ./nixos/configuration.nix
+          ./nixos/hardware-thinkpad.nix
 
-        {
-          home-manager.useGlobalPkgs = true;
-          home-manager.useUserPackages = true;
-        }
-      ];
-    };
-    nixosConfigurations.ai = nixpkgs-stable.lib.nixosSystem {
-      inherit system;
+          home-manager.nixosModules.home-manager
 
-      specialArgs = {
-        inherit pkgs-unstable;
+          {
+            home-manager.useGlobalPkgs = true;
+            home-manager.useUserPackages = true;
+
+            home-manager.extraSpecialArgs = {
+              inherit pkgs-unstable;
+            };
+          }
+        ];
       };
+      nixosConfigurations.PC = nixpkgs-stable.lib.nixosSystem {
+        inherit system;
 
-      modules = [
-        ./nixos/hardware-ai.nix
-        ./nixos/configuration-ai.nix
+        specialArgs = {
+          inherit pkgs-unstable;
+          inherit qylock;
+        };
 
-        home-manager.nixosModules.home-manager
+        modules = [
+          ./nixos/configuration.nix
+          ./nixos/hardware-PC.nix
 
-        {
-          home-manager.useGlobalPkgs = true;
-          home-manager.useUserPackages = true;
-        }
-      ];
+          home-manager.nixosModules.home-manager
+
+          {
+            home-manager.useGlobalPkgs = true;
+            home-manager.useUserPackages = true;
+          }
+        ];
+      };
+      nixosConfigurations.ai = nixpkgs-stable.lib.nixosSystem {
+        inherit system;
+
+        specialArgs = {
+          inherit pkgs-unstable;
+        };
+
+        modules = [
+          ./nixos/hardware-ai.nix
+          ./nixos/configuration-ai.nix
+
+          home-manager.nixosModules.home-manager
+
+          {
+            home-manager.useGlobalPkgs = true;
+            home-manager.useUserPackages = true;
+          }
+        ];
+      };
     };
-  };
 }
