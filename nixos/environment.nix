@@ -184,6 +184,11 @@ in {
     pixel-munchlax
   ];
 
+  environment.variables = {
+    EDITOR = "vim";
+    VISUAL = "vim";
+  };
+
   # theme settings for GTK and Qt
   programs.dconf.enable = true;
   services.dbus.enable = true;
