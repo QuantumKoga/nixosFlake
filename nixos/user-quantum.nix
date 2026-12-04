@@ -87,6 +87,10 @@ in
   }: {
     home.stateVersion = "26.05";
 
+    imports = [
+      ./vim.nix
+    ];
+
 ############  GPG and SSH Yubikey config   ####################
     programs.git = {
       enable = true;
@@ -268,13 +272,6 @@ in
         # ========== STATUS LINE ==========
         eval "$(starship init zsh)"
       '';
-    };
-
-    programs.neovim = {
-      enable = true;
-      defaultEditor = true;
-      viAlias = true;
-      vimAlias = true;
     };
 
   };
