@@ -1,2 +1,5 @@
 # all .lock files
 #*.lock
+
+# results from system rebuild
+result
