@@ -23,7 +23,7 @@
     enableExtraSocket = true;
   };
 
-  # PCSC
+  # PCSC smart card
   services.pcscd.enable = true;
 
   environment.sessionVariables = {
