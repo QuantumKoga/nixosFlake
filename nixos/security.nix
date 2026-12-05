@@ -1,3 +1,4 @@
+
 { config, pkgs, ... }:
 
 {
@@ -9,10 +10,11 @@
     opensc
     gnupg
     pinentry-qt
+    pam_u2f
   ];
 
   # =========================
-  # GPG + YUBIKEY (CORE FIX)
+  # GPG + YUBIKEY
   # =========================
 
   programs.gnupg.agent = {
@@ -21,9 +23,8 @@
     enableExtraSocket = true;
   };
 
-  # PCSC (POPRAWNIE)
+  # PCSC
   services.pcscd.enable = true;
-
 
   environment.sessionVariables = {
     GNUPG_NO_KEYBOXD = "1";
@@ -39,7 +40,7 @@
     mode = "0600";
   };
 
-  # YubiKey authentication
+  # YubiKey U2F authentication
   security.pam.u2f = {
     enable = true;
     control = "sufficient";
@@ -47,8 +48,8 @@
     settings = {
       cue = true;
       authfile = "/etc/u2f_keys";
-      #debug = true;
-      #interactive = true;
+      origin = "pam://nixos";
+      appid = "pam://nixos";
     };
   };
 
@@ -56,7 +57,6 @@
   security.pam.sshAgentAuth = {
     enable = true;
 
-    # Root-controlled authorized keys file
     authorizedKeysFiles = [
       "/etc/ssh/authorized_keys.d/%u"
     ];
