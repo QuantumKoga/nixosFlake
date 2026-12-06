@@ -1,9 +1,6 @@
+
 { config, pkgs, lib, ... }:
 
-let
-  yubikeyPubKey = ../keys/pub.key;
-  yubikeyU2fKey = ../keys/u2f_keys;
-in
 {
   users.mutableUsers = false;
 
@@ -21,7 +18,7 @@ in
       "render"
     ];
 
-    # security
+    # Security
     hashedPassword = "!";
 
     openssh.authorizedKeys.keys = [
@@ -29,8 +26,7 @@ in
     ];
 
     packages = with pkgs; [
-    
-      # terminal stuff
+      # Terminal stuff
       git
       cmatrix
       appimage-run
@@ -43,7 +39,8 @@ in
       zsh-autosuggestions
       zsh-syntax-highlighting
       unzip
-      # coding
+
+      # Coding
       gcc
       gnumake
       cmake
@@ -53,16 +50,19 @@ in
       rustc
       nixfmt
       vscode
-      # browsers
+
+      # Browsers
       brave
       firefox-unwrapped
       tor-browser
       lynx
-      # funny shit
+
+      # Funny stuff
       pokemon-colorscripts-mac
       pokemonsay
       pokemon-cursor
-      # office etc
+
+      # Office etc.
       libreoffice-qt-fresh
       texstudio
       texliveFull
@@ -73,33 +73,30 @@ in
       audacity
       evince
       shotwell
-      # communicators and media
+
+      # Communicators and media
       signal-desktop
       discord
       cmus
       vlc
       mpv
       spotify
-      audacity
-      # other
+
+      # Other
       syncthing
-      # syncthing-tray
       keepassxc
     ];
   };
-  
-  home-manager.users.quantum = {
-    config,
-    pkgs,
-    ...
-  }: {
+
+  home-manager.users.quantum = { config, pkgs, lib, ... }: {
     home.stateVersion = "26.05";
 
     imports = [
       ./vim.nix
     ];
 
-############  GPG and SSH Yubikey config   ####################
+    ############ GPG and SSH YubiKey config ############
+
     programs.git = {
       enable = true;
 
@@ -120,23 +117,7 @@ in
       };
     };
 
-    home.activation.importGpgPubkey = ''
-      if ! ${pkgs.gnupg}/bin/gpg \
-           --list-keys DAB2EB329C21DF827535E63F2B54798C1B2947BE \
-           >/dev/null 2>&1; then
-
-        echo "Importing YubiKey public key..."
-
-        ${pkgs.gnupg}/bin/gpg --batch --import ${yubikeyPubKey}
-      fi
-    '';
-    home.activation.gpgTrust = ''
-      ${pkgs.gnupg}/bin/gpg --import-ownertrust <<EOF
-      DAB2EB329C21DF827535E63F2B54798C1B2947BE:6:
-      EOF
-    '';
-
-    ###############   PROGRAMS   ######################
+    ############### PROGRAMS ######################
 
     programs.ssh = {
       enable = true;
@@ -177,7 +158,7 @@ in
 
         format = "$directory$git_branch$git_status$fill$cmd_duration$line_break$character";
 
-        # --- DIRECTORY ---
+        # DIRECTORY
         directory = {
           style = "bold cyan";
           truncation_length = 3;
@@ -185,14 +166,14 @@ in
           read_only = "🔒";
         };
 
-        # --- GIT BRANCH ---
+        # GIT BRANCH
         git_branch = {
           symbol = " ";
           style = "bold purple";
           format = "on [$symbol$branch]($style) ";
         };
 
-        # --- GIT STATUS (mega ważne) ---
+        # GIT STATUS
         git_status = {
           format = "([($all_status$ahead_behind)]($style) )";
           style = "bold red";
@@ -206,19 +187,19 @@ in
           diverged = "⇕";
         };
 
-        # --- TIME / COMMAND DURATION ---
+        # TIME / COMMAND DURATION
         cmd_duration = {
           min_time = 500;
           format = "took [$duration](yellow) ";
         };
 
-        # --- PROMPT ARROW (statusline vibe) ---
+        # PROMPT ARROW
         character = {
           success_symbol = "[❯](bold green)";
           error_symbol = "[❯](bold red)";
         };
 
-        # opcjonalnie: separator “statusline feel”
+        # SEPARATOR
         fill = {
           symbol = " ";
         };
@@ -227,10 +208,9 @@ in
 
     programs.zsh = {
       enable = true;
-
       enableCompletion = true;
 
-      # --- HISTORY ---
+      # HISTORY
       history = {
         size = 100000;
         save = 100000;
@@ -239,7 +219,7 @@ in
         ignoreSpace = true;
       };
 
-      # --- ALIASES ---
+      # ALIASES
       shellAliases = {
         ll = "ls -lah";
         la = "ls -A";
@@ -255,7 +235,7 @@ in
         "..." = "cd ../..";
       };
 
-      # --- INIT ---
+      # INIT
       initContent = ''
         # ========== PLUGINS ==========
         source ${pkgs.zsh-autosuggestions}/share/zsh-autosuggestions/zsh-autosuggestions.zsh
@@ -282,7 +262,5 @@ in
         eval "$(starship init zsh)"
       '';
     };
-
   };
 }
-
