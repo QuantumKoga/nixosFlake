@@ -275,6 +275,20 @@ in
       map("n", "<leader>e", "<cmd>Neotree toggle<CR>",
         { desc = "File explorer" })
 
+      -- Real Neovim tabpages (not buffers).
+      map("n", "gt", "<cmd>tabnext<CR>",
+        { desc = "Next tab" })
+      map("n", "gT", "<cmd>tabprevious<CR>",
+        { desc = "Previous tab" })
+      map("n", "<leader>tn", "<cmd>tabnext<CR>",
+        { desc = "Next tab" })
+      map("n", "<leader>tp", "<cmd>tabprevious<CR>",
+        { desc = "Previous tab" })
+      map("n", "<leader>tc", "<cmd>tabclose<CR>",
+        { desc = "Close tab" })
+      map("n", "<leader>to", "<cmd>tabonly<CR>",
+        { desc = "Close other tabs" })
+
       map("n", "<leader>ff", "<cmd>Telescope find_files<CR>",
         { desc = "Find files" })
 
@@ -444,7 +458,13 @@ in
 
         window = {
           position = "left",
-          width = 32
+          width = 32,
+
+          -- Enter opens in the current tab; t opens in a new tabpage.
+          mappings = {
+            ["<cr>"] = "open",
+            ["t"] = "open_tabnew"
+          }
         }
       })
 
