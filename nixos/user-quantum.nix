@@ -119,6 +119,14 @@
 
     ############### PROGRAMS ######################
 
+    programs.gpg = {
+      enable = true;
+    
+      scdaemonSettings = {
+        disable-ccid = true;
+      };
+    };
+
     programs.ssh = {
       enable = true;
       enableDefaultConfig = false;
