@@ -82,6 +82,7 @@ in
       ]))
 
       nvim-treesitter-context
+      rainbow-delimiters-nvim
 
       # ==============================
       # LSP
@@ -538,6 +539,31 @@ in
         callback = function(args)
           pcall(vim.treesitter.start, args.buf)
         end
+      })
+
+      --------------------------------------------------
+      -- RAINBOW DELIMITERS
+      --------------------------------------------------
+
+      require("rainbow-delimiters.setup").setup({
+        strategy = {
+          [""] = "rainbow-delimiters.strategy.global"
+        },
+
+        query = {
+          [""] = "rainbow-delimiters",
+          lua = "rainbow-blocks"
+        },
+
+        highlight = {
+          "RainbowDelimiterRed",
+          "RainbowDelimiterYellow",
+          "RainbowDelimiterBlue",
+          "RainbowDelimiterOrange",
+          "RainbowDelimiterGreen",
+          "RainbowDelimiterViolet",
+          "RainbowDelimiterCyan"
+        }
       })
 
       --------------------------------------------------
