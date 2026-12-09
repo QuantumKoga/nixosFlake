@@ -11,6 +11,10 @@
       url = "github:nix-community/home-manager/release-26.11";
       inputs.nixpkgs.follows = "nixpkgs-stable";
     };
+
+    # Latest Ollama with ROCm support
+    nixpkgs-ollama.url = "github:NixOS/nixpkgs/master";
+
     # screen locker
     qylock = {
       url = "github:Darkkal44/qylock";
@@ -25,6 +29,7 @@
       nixpkgs-stable,
       nixpkgs-unstable,
       home-manager,
+      nixpkgs-ollama,
       qylock,
       ...
     }:
@@ -37,6 +42,11 @@
       };
 
       pkgs-unstable = import nixpkgs-unstable {
+        inherit system;
+        config.allowUnfree = true;
+      };
+
+      pkgs-ollama = import nixpkgs-ollama {
         inherit system;
         config.allowUnfree = true;
       };
@@ -91,6 +101,7 @@
 
         specialArgs = {
           inherit pkgs-unstable;
+          inherit pkgs-ollama;
         };
 
         modules = [

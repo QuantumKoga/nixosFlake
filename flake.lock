@@ -21,6 +21,22 @@
         "type": "github"
       }
     },
+    "nixpkgs-ollama": {
+      "locked": {
+        "lastModified": 1796808137,
+        "narHash": "sha256-BJELwigQ50WVFU712XpjPYrtsBbbQxCjFn8+6KnSiDE=",
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "c379b13b40ad437042fd4086b81d97b13ad3dc5e",
+        "type": "github"
+      },
+      "original": {
+        "owner": "NixOS",
+        "ref": "master",
+        "repo": "nixpkgs",
+        "type": "github"
+      }
+    },
     "nixpkgs-stable": {
       "locked": {
         "lastModified": 1796465000,
@@ -72,6 +88,7 @@
     "root": {
       "inputs": {
         "home-manager": "home-manager",
+        "nixpkgs-ollama": "nixpkgs-ollama",
         "nixpkgs-stable": "nixpkgs-stable",
         "nixpkgs-unstable": "nixpkgs-unstable",
         "qylock": "qylock"

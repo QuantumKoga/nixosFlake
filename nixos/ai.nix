@@ -1,22 +1,29 @@
-
-{ config, pkgs, pkgs-unstable, ... }:
+{
+  config,
+  pkgs,
+  pkgs-unstable,
+  pkgs-ollama,
+  ...
+}:
 
 let
   # Pokemon data API from another repo of mine
-  pokemonAiPython = pkgs.python3.withPackages (ps: with ps; [
-    # Scraper dependencies
-    requests
-    beautifulsoup4
-    lxml
-    tqdm
+  pokemonAiPython = pkgs.python3.withPackages (
+    ps: with ps; [
+      # Scraper dependencies
+      requests
+      beautifulsoup4
+      lxml
+      tqdm
 
-    # Pokémon AI API
-    fastapi
-    uvicorn
-    pydantic
-    httpx
-    orjson
-  ]);
+      # Pokémon AI API
+      fastapi
+      uvicorn
+      pydantic
+      httpx
+      orjson
+    ]
+  );
 in
 {
   # ------------------------------------------------------------
@@ -53,7 +60,6 @@ in
     rocmPackages.rocsparse
   ];
 
-
   # ------------------------------------------------------------
   # NETWORK / LAN ACCESS
   # ------------------------------------------------------------
@@ -61,10 +67,10 @@ in
   networking.firewall = {
     enable = true;
     allowedTCPPorts = [
-      22     # SSH
-      11434  # Ollama API
-      8080   # Open WebUI
-      8081   # SearXNG
+      22
+      11434
+      8080
+      8081
     ];
   };
 
@@ -72,46 +78,31 @@ in
   networking.nameservers = [ "192.168.50.1" ];
   services.resolved.enable = false;
 
-
   # ------------------------------------------------------------
   # MODELS PARTITION ACCESS
   # ------------------------------------------------------------
 
+  # Create the data directory without assigning ownership
+  # to Ollama's dynamic systemd user.
   systemd.tmpfiles.rules = [
     "d /data 0755 root root -"
-    "d /data/ollama 0755 ollama ollama -"
+    "d /data/ollama 0755 root root -"
   ];
 
-  systemd.services.fix-ollama-data-perms = {
-    wantedBy = [ "multi-user.target" ];
-    after = [ "local-fs.target" ];
-
-    serviceConfig = {
-      Type = "oneshot";
-    };
-
-    script = ''
-      mkdir -p /data/ollama
-      chown -R ollama:ollama /data/ollama
-    '';
-  };
-
-
   # ------------------------------------------------------------
-  # SSH SERVER (remote maintenance over LAN)
+  # SSH SERVER
   # ------------------------------------------------------------
 
   services.openssh = {
     enable = true;
 
     settings = {
-      PasswordAuthentication = false;   # You can disable this later
+      PasswordAuthentication = false;
       PermitRootLogin = "no";
       KbdInteractiveAuthentication = false;
       StreamLocalBindUnlink = true;
     };
   };
-
 
   # ------------------------------------------------------------
   # GPU / ACCELERATION BASELINE
@@ -122,25 +113,21 @@ in
     enable32Bit = true;
   };
 
-
   # ------------------------------------------------------------
-  # OLLAMA (core LLM runtime)
+  # OLLAMA
   # ------------------------------------------------------------
 
   services.ollama = {
     enable = true;
 
-    package = pkgs-unstable.ollama-rocm;
+    # Ollama from nixpkgs master with AMD ROCm
+    package = pkgs-ollama.ollama-rocm;
 
     home = "/data/ollama";
 
-    # LAN access
     host = "0.0.0.0";
     port = 11434;
-
-    # acceleration = "rocm";
   };
-
 
   # ------------------------------------------------------------
   # POKEMON AI API
@@ -154,14 +141,10 @@ in
 
     serviceConfig = {
       Type = "simple";
-
-      # Dedicated dynamic service user
       DynamicUser = true;
 
-      # Project directory
       WorkingDirectory = "/data/pokemon_ai";
 
-      # Start FastAPI through Uvicorn
       ExecStart = ''
         ${pokemonAiPython}/bin/uvicorn api.main:app \
           --host 127.0.0.1 \
@@ -171,7 +154,6 @@ in
       Restart = "on-failure";
       RestartSec = 5;
 
-      # Security hardening
       NoNewPrivileges = true;
       PrivateTmp = true;
       PrivateDevices = true;
@@ -194,9 +176,8 @@ in
     };
   };
 
-
   # ------------------------------------------------------------
-  # OPEN WEB UI (chat interface)
+  # OPEN WEB UI
   # ------------------------------------------------------------
 
   services.open-webui = {
@@ -204,10 +185,6 @@ in
 
     host = "0.0.0.0";
     port = 8080;
-
-    # package = pkgs.open-webui.override {
-    #   python3Packages = pkgs.python312Packages;
-    # };
 
     environment = {
       OLLAMA_BASE_URL = "http://127.0.0.1:11434";
@@ -222,9 +199,8 @@ in
     };
   };
 
-
   # ------------------------------------------------------------
-  # SEARXNG (tool for LLM internet access)
+  # SEARXNG
   # ------------------------------------------------------------
 
   services.searx = {
@@ -235,7 +211,9 @@ in
         bind_address = "0.0.0.0";
         port = 8081;
         limiter = false;
-        secret_key = "8855c6d5898e2d49b63275c8d6a0c23c1f983238dea2f549670ffaf399ace6b7";
+
+        # Replace with a newly generated secret.
+        secret_key = "CHANGE-ME";
       };
 
       search = {
@@ -248,15 +226,13 @@ in
     };
   };
 
-
   # ------------------------------------------------------------
-  # OPTIONAL: PERFORMANCE TUNING FOR LLM WORKLOADS
+  # PERFORMANCE
   # ------------------------------------------------------------
 
   boot.kernel.sysctl = {
     "vm.swappiness" = 10;
   };
-
 
   # ------------------------------------------------------------
   # USER EXPERIENCE
@@ -264,9 +240,8 @@ in
 
   services.tailscale.enable = false;
 
-
   # ------------------------------------------------------------
-  # LAN VISIBILITY CONFIGURATION
+  # LAN VISIBILITY
   # ------------------------------------------------------------
 
   services.nginx = {
@@ -286,7 +261,6 @@ in
       };
     };
   };
-
 
   # ------------------------------------------------------------
   # HOST NAME
