@@ -63,7 +63,7 @@
       pokemon-cursor
 
       # Office etc.
-      libreoffice-qt-fresh
+      libreoffice-qt-stable
       texstudio
       texliveFull
       xournalpp
@@ -89,7 +89,7 @@
   };
 
   home-manager.users.quantum = { config, pkgs, lib, ... }: {
-    home.stateVersion = "26.05";
+    home.stateVersion = "26.11";
 
     imports = [
       ./vim.nix
