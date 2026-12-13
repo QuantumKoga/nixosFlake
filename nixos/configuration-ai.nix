@@ -1,25 +1,32 @@
-{ config, pkgs, ... }:
+{
+  config,
+  pkgs,
+  pkgs-ollama,
+  ...
+}:
 
 {
   nixpkgs.config.allowUnfree = true;
+
   nix.settings.experimental-features = [
     "nix-command"
     "flakes"
   ];
-  system.stateVersion = "26.11";
-  imports =
-    [ # Include the results of the hardware scan.
-      ./ai.nix
-      ./security.nix
-      ./packages-core.nix
-      ./user-quantum.nix
-    ];
 
-  # Bootloader.
+  system.stateVersion = "26.11";
+
+  imports = [
+    ./ai.nix
+    ./security.nix
+    ./packages-core.nix
+    ./user-quantum.nix
+  ];
+
+  # Bootloader
   boot.loader.systemd-boot.enable = true;
   boot.loader.efi.canTouchEfiVariables = true;
 
-  # Enable networking
+  # Networking
   networking.networkmanager.enable = true;
 
   networking.interfaces.eno1.ipv4.addresses = [
@@ -36,6 +43,7 @@
     description = "Disable Wi-Fi radio";
     wantedBy = [ "multi-user.target" ];
     after = [ "NetworkManager.service" ];
+
     serviceConfig = {
       Type = "oneshot";
       ExecStart = "${pkgs.networkmanager}/bin/nmcli radio wifi off";
@@ -47,6 +55,7 @@
     enable = false;
     powerOnBoot = true;
   };
+
   services.blueman.enable = false;
 
 }

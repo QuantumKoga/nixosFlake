@@ -7,7 +7,10 @@
 }:
 
 let
+  # ------------------------------------------------------------
   # Pokemon data API from another repo of mine
+  # ------------------------------------------------------------
+
   pokemonAiPython = pkgs.python3.withPackages (
     ps: with ps; [
       # Scraper dependencies
@@ -48,7 +51,7 @@ in
     pciutils
     usbutils
 
-    # Network debug
+    # Network debugging
     iperf3
     openssl
 
@@ -71,6 +74,7 @@ in
       11434
       8080
       8081
+      8188
     ];
   };
 
@@ -127,6 +131,18 @@ in
 
     host = "0.0.0.0";
     port = 11434;
+  };
+
+  # ------------------------------------------------------------
+  # COMFYUI - AMD RYZEN AI MAX+ 395 / STRIX HALO
+  # ------------------------------------------------------------
+
+  services.comfyui = {
+    enable = true;
+    package = pkgs-ollama.pkgsRocm.comfyui;
+    listen = [ "0.0.0.0" ];
+    port = 8188;
+    dataDir = "/data/comfyui";
   };
 
   # ------------------------------------------------------------
@@ -187,15 +203,22 @@ in
     port = 8080;
 
     environment = {
+      # Ollama
       OLLAMA_BASE_URL = "http://127.0.0.1:11434";
 
+      # Web search through SearXNG
       ENABLE_WEB_SEARCH = "true";
       WEB_SEARCH_ENGINE = "searxng";
       SEARXNG_QUERY_URL = "http://127.0.0.1:8081/search?q=<query>";
-
       WEB_SEARCH_RESULT_COUNT = "10";
 
+      # Native function calling
       DEFAULT_MODEL_PARAMS = ''{"function_calling":"native"}'';
+
+      # Image generation through ComfyUI
+      ENABLE_IMAGE_GENERATION = "true";
+      IMAGE_GENERATION_ENGINE = "comfyui";
+      COMFYUI_BASE_URL = "http://127.0.0.1:8188";
     };
   };
 
@@ -212,7 +235,6 @@ in
         port = 8081;
         limiter = false;
 
-        # Replace with a newly generated secret.
         secret_key = "CHANGE-ME";
       };
 

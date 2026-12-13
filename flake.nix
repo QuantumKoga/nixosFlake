@@ -2,7 +2,6 @@
   description = "NixOS config with stable + unstable + HM";
 
   inputs = {
-
     nixpkgs-stable.url = "github:NixOS/nixpkgs/nixos-26.11";
 
     nixpkgs-unstable.url = "github:NixOS/nixpkgs/nixos-unstable";
@@ -20,7 +19,6 @@
       url = "github:Darkkal44/qylock";
       flake = false;
     };
-
   };
 
   outputs =
@@ -52,6 +50,10 @@
       };
     in
     {
+      # ----------------------------------------------------------
+      # THINKPAD
+      # ----------------------------------------------------------
+
       nixosConfigurations.thinkpad = nixpkgs-stable.lib.nixosSystem {
         inherit system;
 
@@ -76,6 +78,11 @@
           }
         ];
       };
+
+      # ----------------------------------------------------------
+      # PC
+      # ----------------------------------------------------------
+
       nixosConfigurations.PC = nixpkgs-stable.lib.nixosSystem {
         inherit system;
 
@@ -96,6 +103,11 @@
           }
         ];
       };
+
+      # ----------------------------------------------------------
+      # AI SERVER
+      # ----------------------------------------------------------
+
       nixosConfigurations.ai = nixpkgs-stable.lib.nixosSystem {
         inherit system;
 
