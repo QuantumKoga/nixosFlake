@@ -52,6 +52,60 @@ let
     ];
   };
 
+  # ------------------------------------------------------------
+  # ComfyUI optional image loader custom node
+  # ------------------------------------------------------------
+
+  optionalImageLoader = pkgs.runCommand "comfyui-optional-image-loader" { } ''
+      mkdir -p $out
+
+      cat > $out/__init__.py <<'PY'
+    from .nodes import NODE_CLASS_MAPPINGS, NODE_DISPLAY_NAME_MAPPINGS
+
+    __all__ = ["NODE_CLASS_MAPPINGS", "NODE_DISPLAY_NAME_MAPPINGS"]
+    PY
+
+      cat > $out/nodes.py <<'PY'
+    import folder_paths
+    from nodes import LoadImage
+
+
+    class OptionalImageLoader:
+        @classmethod
+        def INPUT_TYPES(cls):
+            load_image_inputs = LoadImage.INPUT_TYPES()
+            image_options = load_image_inputs["required"]["image"]
+            return {
+                "required": {
+                    "image": (
+                        [""] + list(image_options[0]),
+                        image_options[1],
+                    ),
+                }
+            }
+
+        RETURN_TYPES = ("IMAGE",)
+        FUNCTION = "load_image"
+        CATEGORY = "image"
+        TITLE = "Optional Image Loader"
+
+        def load_image(self, image):
+            if not image:
+                return (None,)
+            loaded = LoadImage().load_image(image)
+            return (loaded[0],)
+
+
+    NODE_CLASS_MAPPINGS = {
+        "OptionalImageLoader": OptionalImageLoader,
+    }
+
+    NODE_DISPLAY_NAME_MAPPINGS = {
+        "OptionalImageLoader": "Optional Image Loader",
+    }
+    PY
+  '';
+
   comfyuiExtraPackages =
     ps: with ps; [
       gguf
@@ -140,6 +194,9 @@ in
   systemd.tmpfiles.rules = [
     "d /data 0755 root root -"
     "d /data/ollama 0755 root root -"
+    "d /data/comfyui/custom_nodes 0755 comfyui comfyui -"
+
+    "L+ /data/comfyui/custom_nodes/ComfyUI-OptionalImageLoader - - - - ${optionalImageLoader}"
   ];
 
   # ------------------------------------------------------------
