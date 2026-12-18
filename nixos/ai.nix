@@ -27,6 +27,54 @@ let
       orjson
     ]
   );
+
+  # ------------------------------------------------------------
+  # ComfyUI custom nodes dependencies
+  # ------------------------------------------------------------
+
+  blendModes = pkgs-ollama.pkgsRocm.python314Packages.buildPythonPackage {
+    pname = "blend-modes";
+    version = "2.2.0";
+    pyproject = true;
+
+    build-system = [
+      pkgs-ollama.pkgsRocm.python314Packages.setuptools
+    ];
+
+    src = pkgs-ollama.fetchurl {
+      url = "https://files.pythonhosted.org/packages/91/8a/45b841790ca838fdf145efde894b28a21b47c8903f455b40bace43938e5f/blend_modes-2.2.0.tar.gz";
+      hash = "sha256-VOBwO+gwl6lK95LlKiH7vTryCmkLIckXUoPiFnYsEjo=";
+    };
+
+    propagatedBuildInputs = with pkgs-ollama.pkgsRocm.python314Packages; [
+      numpy
+      pillow
+    ];
+  };
+
+  comfyuiExtraPackages =
+    ps: with ps; [
+      gguf
+      matplotlib
+      scikit-image
+      scikit-learn
+      timm
+      pymatting
+      loguru
+      diffusers
+      accelerate
+      lark
+      onnxruntime
+      peft
+      opencv4
+      blendModes
+    ];
+
+  comfyuiPackage = pkgs-ollama.pkgsRocm.comfyui.override {
+    extraPackages = comfyuiExtraPackages;
+  };
+
+  comfyuiPython = comfyuiPackage.pythonEnv;
 in
 {
   # ------------------------------------------------------------
@@ -43,6 +91,7 @@ in
 
     # Python environment for Pokémon AI API and scrapers
     pokemonAiPython
+    comfyuiPython
 
     # LLM tooling
     llama-cpp
@@ -139,10 +188,12 @@ in
 
   services.comfyui = {
     enable = true;
-    package = pkgs-ollama.pkgsRocm.comfyui;
+    package = comfyuiPackage;
+
     listen = [ "0.0.0.0" ];
     port = 8188;
     dataDir = "/data/comfyui";
+    extraArgs = [ "--disable-async-offload" ];
   };
 
   # ------------------------------------------------------------
